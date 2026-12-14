@@ -4,19 +4,73 @@ INDEX_HTML = """<!DOCTYPE html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sentiment RNN Demo</title>
+    <script>
+        try {
+            const saved = localStorage.getItem('sentiment-rnn-theme');
+            if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        } catch { /* Follow the browser setting if storage is unavailable. */ }
+    </script>
     <style>
         :root {
-            --bg: #f6f7fb;
-            --card: #ffffff;
-            --text: #172033;
-            --muted: #667085;
-            --border: #d9deea;
-            --accent: #3758f9;
-            --accent-soft: #eef2ff;
-            --positive: #16885f;
-            --negative: #c2415d;
-            --code: #f1f5f9;
+            --bg-light: #f6f7fb;
+            --bg-dark: #111827;
+            --bg: light-dark(var(--bg-light), var(--bg-dark));
+            --card-light: #ffffff;
+            --card-dark: #192233;
+            --card: light-dark(var(--card-light), var(--card-dark));
+            --text-light: #172033;
+            --text-dark: #e8edf7;
+            --text: light-dark(var(--text-light), var(--text-dark));
+            --muted-light: #667085;
+            --muted-dark: #aab6cb;
+            --muted: light-dark(var(--muted-light), var(--muted-dark));
+            --border-light: #d9deea;
+            --border-dark: #3b4860;
+            --border: light-dark(var(--border-light), var(--border-dark));
+            --accent-light: #3758f9;
+            --accent-dark: #405de6;
+            --accent: light-dark(var(--accent-light), var(--accent-dark));
+            --accent-soft-light: #eef2ff;
+            --accent-soft-dark: #273353;
+            --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+            --positive-light: #16885f;
+            --positive-dark: #6bd4a8;
+            --positive: light-dark(var(--positive-light), var(--positive-dark));
+            --negative-light: #c2415d;
+            --negative-dark: #ff9bb0;
+            --negative: light-dark(var(--negative-light), var(--negative-dark));
+            --code-light: #f1f5f9;
+            --code-dark: #202d42;
+            --code: light-dark(var(--code-light), var(--code-dark));
+            --field-light: #fbfcff;
+            --field-dark: #151e2f;
+            --field: light-dark(var(--field-light), var(--field-dark));
+            --eyebrow-light: #3445a0;
+            --eyebrow-dark: #bdcbff;
+            --eyebrow: light-dark(var(--eyebrow-light), var(--eyebrow-dark));
+            --positive-soft-light: #eaf8f2;
+            --positive-soft-dark: #14372e;
+            --positive-soft: light-dark(var(--positive-soft-light), var(--positive-soft-dark));
+            --negative-soft-light: #fff0f3;
+            --negative-soft-dark: #432632;
+            --negative-soft: light-dark(var(--negative-soft-light), var(--negative-soft-dark));
+            --track-light: #eef1f6;
+            --track-dark: #323f55;
+            --track: light-dark(var(--track-light), var(--track-dark));
+            --explain-text-light: #475467;
+            --explain-text-dark: #c7d2e6;
+            --explain-text: light-dark(var(--explain-text-light), var(--explain-text-dark));
+            --link-light: #3758f9;
+            --link-dark: #a7b9ff;
+            --link: light-dark(var(--link-light), var(--link-dark));
+            --shadow-light: rgba(15, 23, 42, 0.06);
+            --shadow-dark: rgba(0, 0, 0, 0.2);
+            --shadow: light-dark(var(--shadow-light), var(--shadow-dark));
+            color-scheme: light dark;
         }
+
+        :root[data-theme="light"] { color-scheme: light; }
+        :root[data-theme="dark"] { color-scheme: dark; }
 
         * {
             box-sizing: border-box;
@@ -41,12 +95,38 @@ INDEX_HTML = """<!DOCTYPE html>
             margin-bottom: 24px;
         }
 
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .theme-toggle {
+            display: inline-grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+        }
+
+        .theme-toggle:hover { background: var(--accent-soft); }
+        .theme-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+        .theme-toggle[hidden], .theme-toggle[aria-checked="false"] .theme-sun,
+        .theme-toggle[aria-checked="true"] .theme-moon { display: none; }
+        .theme-toggle svg { width: 19px; height: 19px; }
+        footer a { color: var(--link); }
+
+
         .eyebrow {
             display: inline-block;
             margin-bottom: 10px;
             padding: 5px 10px;
             border-radius: 999px;
-            color: #3445a0;
+            color: var(--eyebrow);
             background: var(--accent-soft);
             font-size: 13px;
             font-weight: 700;
@@ -77,7 +157,7 @@ INDEX_HTML = """<!DOCTYPE html>
             border: 1px solid var(--border);
             border-radius: 18px;
             background: var(--card);
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 10px 30px var(--shadow);
         }
 
         .panel {
@@ -110,7 +190,7 @@ INDEX_HTML = """<!DOCTYPE html>
             border-radius: 12px;
             outline: none;
             color: var(--text);
-            background: #fbfcff;
+            background: var(--field);
             font: inherit;
         }
 
@@ -154,7 +234,7 @@ INDEX_HTML = """<!DOCTYPE html>
         .sample {
             border: 1px solid var(--border);
             color: var(--text);
-            background: white;
+            background: var(--card);
         }
 
         .secondary {
@@ -179,12 +259,12 @@ INDEX_HTML = """<!DOCTYPE html>
 
         .result-label.positive {
             color: var(--positive);
-            background: #eaf8f2;
+            background: var(--positive-soft);
         }
 
         .result-label.negative {
             color: var(--negative);
-            background: #fff0f3;
+            background: var(--negative-soft);
         }
 
         .score-row {
@@ -203,7 +283,7 @@ INDEX_HTML = """<!DOCTYPE html>
             height: 9px;
             overflow: hidden;
             border-radius: 999px;
-            background: #eef1f6;
+            background: var(--track);
         }
 
         .fill {
@@ -225,7 +305,7 @@ INDEX_HTML = """<!DOCTYPE html>
             padding: 14px;
             border-radius: 12px;
             background: var(--code);
-            color: #475467;
+            color: var(--explain-text);
             font-size: 13px;
         }
 
@@ -263,7 +343,18 @@ INDEX_HTML = """<!DOCTYPE html>
 <body>
     <main>
         <header>
-            <span class="eyebrow">Educational RNN demo</span>
+            <div class="header-row">
+                <span class="eyebrow">Educational RNN demo</span>
+                <button id="theme-toggle" class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Toggle dark mode" hidden>
+                  <svg class="theme-icon theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.3 15.4A8.8 8.8 0 0 1 8.6 3.7 8.8 8.8 0 1 0 20.3 15.4Z"/>
+                  </svg>
+                  <svg class="theme-icon theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+                  </svg>
+                </button>
+            </div>
             <h1>Sentiment analysis using a recurrent neural network</h1>
             <p class="intro">
                 Paste a movie-review style sentence or paragraph. The model returns a positive or negative label and the two raw class probabilities.
@@ -403,6 +494,32 @@ INDEX_HTML = """<!DOCTYPE html>
             document.getElementById("emptyState").classList.add("hidden");
             document.getElementById("resultState").classList.remove("hidden");
         }
+    </script>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const toggle = document.getElementById('theme-toggle');
+            const browser = matchMedia('(prefers-color-scheme: dark)');
+            const isDark = () => root.dataset.theme === 'dark' ||
+                (!root.dataset.theme && browser.matches);
+            const sync = () => toggle.setAttribute('aria-checked', String(isDark()));
+
+            toggle.addEventListener('click', () => {
+                const theme = isDark() ? 'light' : 'dark';
+                root.dataset.theme = theme;
+                try { localStorage.setItem('sentiment-rnn-theme', theme); } catch {}
+                sync();
+            });
+            browser.addEventListener('change', sync);
+            addEventListener('storage', (event) => {
+                if (event.key !== 'sentiment-rnn-theme' && event.key !== null) return;
+                if (event.newValue === 'dark' || event.newValue === 'light') root.dataset.theme = event.newValue;
+                else delete root.dataset.theme;
+                sync();
+            });
+            sync();
+            toggle.hidden = false;
+        })();
     </script>
 </body>
 </html>
