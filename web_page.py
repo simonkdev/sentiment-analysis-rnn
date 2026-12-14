@@ -117,7 +117,15 @@ INDEX_HTML = """<!DOCTYPE html>
         .theme-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
         .theme-toggle[hidden], .theme-toggle[aria-checked="false"] .theme-sun,
         .theme-toggle[aria-checked="true"] .theme-moon { display: none; }
-        .theme-toggle svg { width: 19px; height: 19px; }
+        .theme-toggle svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
         footer a { color: var(--link); }
 
 
